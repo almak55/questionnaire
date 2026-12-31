@@ -253,7 +253,17 @@ function merci(deja, inscrit) {
     <li>${P("M4 21v-4M10 21v-7M16 21v-10M3 11l6-5 4 2 7-6M15 2h5v5")}Des solutions adaptées</li>
     <li>${P("M9 15l-3-3c2-6 8-10 15-9 1 7-3 13-9 15zM6 12H3l3-4h3M12 18v3l4-3v-3M5 17l-2 4 4-2M15 9h0")}Des innovations pour tous</li></ul>
     ${inscrit ? "<p><strong>Vous êtes inscrit comme testeur. Nous vous écrirons.</strong></p>" : ""}
+    <p><strong>Un proche pourrait être intéressé ? Partagez-lui le questionnaire.</strong></p>
     <p class="close">Vous pouvez maintenant fermer cette page.</p>`;
+  const lien = location.origin + location.pathname;
+  const info = el("p","",{className:"close", role:"status"});
+  const partage = el("button","Partager le questionnaire",{className:"go", onclick: async () => {
+    try {
+      if (navigator.share) await navigator.share({title:"Votre opinion compte", text:"Donnez votre avis en 3 minutes (enquête FideliA, anonyme).", url:lien});
+      else { await navigator.clipboard.writeText(lien); info.textContent = "Lien copié : collez-le dans un message."; }
+    } catch (e) { if (e.name !== "AbortError") info.textContent = "Copiez ce lien : " + lien; }
+  }});
+  box.querySelector(".close").before(partage, info);
   app.replaceChildren(box);
   window.scrollTo(0,0);
 }
