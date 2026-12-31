@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>FideliA : tableau de bord</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eef4fc;color:#06183a}
+header{background:linear-gradient(150deg,#03163f,#06357a);color:#fff;padding:16px 20px;font-weight:800;font-size:22px}
+main{max-width:960px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #06357a1a}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.tiles b{display:block;font-size:30px;color:#06357a}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+h2{font-size:15px;margin:0 0 8px}.row{font-size:13px;margin:6px 0}.row div{height:9px;border-radius:5px;background:#0a9bd0;margin-top:3px}
+input,button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid #b8c8de}
+button{background:#06357a;color:#fff;border:0;cursor:pointer}button.sec{background:#dcefff;color:#06357a}button.del{background:#fde4e4;color:#9b1c1c;padding:6px 10px}
+form{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:auto;width:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{border-bottom:1px solid #dde6f2;padding:7px;text-align:left;vertical-align:top}th{white-space:nowrap}td{min-width:90px}
+</style>
+</head>
+<body>
+<header>FideliA · Tableau de bord</header>
+<main id="app"></main>
+<script src="config.js"></script>
+<script>
+const app = document.getElementById("app");
+const {url = "", key = ""} = window.CONFIG || {};
+const base = url.replace(/\/$/, "");
+let token = "";
+const el = (tag, text, props) => Object.assign(document.createElement(tag), {textContent: text ?? ""}, props);
+const COLS = {besoin:"Besoin récent",besoin_quoi:"Recherche",moyens:"Moyens",trouve:"Trouvé",difficulte:"Difficulté",competence:"Compétence",competence_quoi:"Laquelle",tarif:"Tarif",signale:"Être signalé",conditions:"Conditions",refus_signal:"Raison du refus",bluetooth:"Bluetooth actif",bluetooth_pourquoi:"Pourquoi",frein:"Freins",lieu:"Lieu",age:"Âge",installer:"Installerait"};
+const CHARTS = ["besoin","moyens","trouve","competence","tarif","signale","bluetooth","lieu","age","installer"];
+const txt = v => Array.isArray(v) ? v.join(", ") : v ?? "";
+const day = d => new Date(d).toLocaleString("fr-FR", {timeZone:"Europe/Paris", dateStyle:"short", timeStyle:"short"});
+
+function login(message) {
+  token = "";
+  const mail = el("input","",{type:"email", required:true, placeholder:"E-mail administrateur", autocomplete:"username"});
+  const pass = el("input","",{type:"password", required:true, placeholder:"Mot de passe", autocomplete:"current-password"});
+  const form = el("form");
+  form.append(mail, pass, el("button","Se connecter"), el("p", message || "", {role:"alert"}));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const r = await fetch(base + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:key, "content-type":"application/json"}, body:JSON.stringify({email:mail.value.trim(), password:pass.value})});
+      if (!r.ok) return login("Identifiants refusés.");
+      token = (await r.json()).access_token;
+      await load();
+    } catch { login("Connexion impossible. Réessayez."); }
+  };
+  app.replaceChildren(form);
+}
+
+async function api(path, options = {}) {
+  const r = await fetch(base + "/rest/v1/" + path, {...options, headers:{apikey:key, authorization:"Bearer " + token, ...options.headers}});
+  if (r.status === 401) { login("Session expirée, reconnectez-vous."); throw new Error("401"); }
+  if (!r.ok) throw new Error("Erreur " + r.status);
+  return r;
+}
+async function all(table, order) {
+  const rows = [];
+  for (;;) {
+    const page = await (await api(`${table}?select=*&order=${order}&limit=1000&offset=${rows.length}`)).json();
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
+}
+
+function csv(name, head, rows) {
+  // Une cellule commençant par = + - @ serait lue comme une formule par Excel.
+  const cell = v => { let s = String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g,'""') + '"'; };
+  const body = [head, ...rows].map(r => r.map(cell).join(";")).join("\r\n");
+  const a = el("a","",{href:URL.createObjectURL(new Blob(["\ufeff" + body], {type:"text/csv"})), download:name});
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function table(head, rows, remove) {
+  const t = el("table"), h = el("tr");
+  [...head, ""].forEach(x => h.append(el("th",x)));
+  t.append(h);
+  rows.forEach((r, n) => {
+    const tr = el("tr"), td = el("td");
+    r.forEach(x => tr.append(el("td",x)));
+    td.append(el("button","Supprimer",{className:"del", onclick:() => remove(n)}));
+    tr.append(td); t.append(tr);
+  });
+  const wrap = el("div","",{className:"card scroll"}); wrap.append(t);
+  return wrap;
+}
+
+async function supprimer(path) {
+  if (!confirm("Supprimer définitivement cette ligne ?")) return;
+  try {
+    const done = await (await api(path, {method:"DELETE", headers:{prefer:"return=representation"}})).json();
+    if (!done.length) return alert("Rien n'a été supprimé : droits manquants.");
+    await load();
+  } catch (e) { alert("Suppression impossible. " + e.message); }
+}
+
+async function load() {
+  app.replaceChildren(el("p","Chargement…"));
+  let rep, tes;
+  try { [rep, tes] = await Promise.all([all("reponses","recu_le.desc,id"), all("testeurs","inscrit_le.desc,email")]); }
+  catch (e) { if (token) app.replaceChildren(el("p","Lecture impossible (" + e.message + "). Avez-vous lancé maj-admin.sql ?")); return; }
+
+  const pct = (k, v) => { const s = rep.filter(r => r.donnees[k] !== undefined); return s.length ? Math.round(100 * s.filter(r => r.donnees[k] === v).length / s.length) + " %" : "–"; };
+  const bar = el("div","",{className:"bar"});
+  bar.append(el("button","Actualiser",{onclick:load}),
+    el("button","Réponses en CSV",{className:"sec", onclick:() => csv("reponses.csv", ["Date",...Object.values(COLS)], rep.map(r => [day(r.recu_le), ...Object.keys(COLS).map(k => txt(r.donnees[k]))]))}),
+    el("button","Testeurs en CSV",{className:"sec", onclick:() => csv("testeurs.csv", ["E-mail","Smartphone","Inscrit le"], tes.map(t => [t.email, t.telephone, t.inscrit_le]))}),
+    el("button","Se déconnecter",{className:"sec", onclick:() => login()}));
+
+  const tiles = el("div","",{className:"tiles"});
+  [["Réponses",rep.length],["Testeurs",tes.length],["Ont eu un besoin",pct("besoin","Oui")],["Ont une compétence",pct("competence","Oui")],["Prêts à installer",pct("installer","Oui")]].forEach(([l,v]) => {
+    const c = el("div","",{className:"card"}); c.append(el("b",v), el("span",l)); tiles.append(c);
+  });
+
+  const charts = el("div","",{className:"charts"});
+  CHARTS.forEach(k => {
+    const answered = rep.filter(r => r.donnees[k] !== undefined), count = {};
+    answered.forEach(r => [r.donnees[k]].flat().forEach(v => count[v] = (count[v] || 0) + 1));
+    const card = el("div","",{className:"card"}); card.append(el("h2", `${COLS[k]} (${answered.length})`));
+    Object.entries(count).sort((x,y) => y[1]-x[1]).forEach(([v,n]) => {
+      const p = Math.round(100*n/answered.length), row = el("div",`${v} : ${n} (${p} %)`,{className:"row"}), line = el("div");
+      line.style.width = p + "%"; row.append(line); card.append(row);
+    });
+    charts.append(card);
+  });
+
+  app.replaceChildren(bar, tiles, charts,
+    el("h2","Réponses"), table(["Date",...Object.values(COLS)], rep.map(r => [day(r.recu_le), ...Object.keys(COLS).map(k => txt(r.donnees[k]))]), n => supprimer("reponses?id=eq." + encodeURIComponent(rep[n].id))),
+    el("h2","Testeurs"), table(["E-mail","Smartphone","Inscrit le"], tes.map(t => [t.email, t.telephone, t.inscrit_le]), n => supprimer("testeurs?email=eq." + encodeURIComponent(tes[n].email))));
+}
+
+if (!url || !key) app.replaceChildren(el("p","Base non configurée.")); else login();
+</script>
+</body>
+</html>
