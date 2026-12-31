@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votre avis : entraide de proximité</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f5f7;color:#14202e;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:22px;margin:0}
+button,textarea,input[type=text]{font:inherit;border:1px solid #8a94a3;border-radius:12px;padding:12px;background:#fff;color:inherit}
+button{min-height:50px;cursor:pointer;text-align:left}
+button[aria-pressed=true]{border:2px solid #1457c8;background:#e8f0fd}
+button.go{background:#1457c8;border:0;color:#fff;font-weight:700;text-align:center}
+button:disabled{opacity:.5}
+progress{width:100%}
+.note{font-size:14px;color:#4c5867}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="config.js"></script>
+<script>
+const has = (a, k, ...v) => v.includes(a[k]);
+const Q = [
+ {id:"besoin", t:"Ces 30 derniers jours, avez-vous cherché quelqu'un pour un service, un apprentissage ou un coup de main ?", o:["Oui","Non"]},
+ {id:"besoin_quoi", t:"Que cherchiez-vous ?", text:true, si:a=>has(a,"besoin","Oui")},
+ {id:"moyens", t:"Comment avez-vous cherché ?", o:["Proches","Google","Le Bon Coin","AlloVoisins","Réseaux sociaux","Autre"], multi:true, si:a=>has(a,"besoin","Oui")},
+ {id:"trouve", t:"Avez-vous trouvé ?", o:["Oui, facilement","Oui, avec difficulté","Non"], si:a=>has(a,"besoin","Oui")},
+ {id:"difficulte", t:"Qu'est-ce qui a été difficile ?", text:true, si:a=>has(a,"besoin","Oui")&&has(a,"trouve","Oui, avec difficulté","Non")},
+ {id:"competence", t:"Avez-vous une compétence que vous pourriez proposer autour de vous ?", o:["Oui","Non"]},
+ {id:"competence_quoi", t:"Laquelle ?", text:true, si:a=>has(a,"competence","Oui")},
+ {id:"tarif", t:"La proposeriez-vous…", o:["Gratuitement","Contre paiement","Les deux, selon le cas"], si:a=>has(a,"competence","Oui")},
+ {id:"signale", intro:"L'idée : une application vous prévient quand une personne tout près a la compétence que vous cherchez, ou cherche la vôtre. Vous ne discutez que si les deux acceptent.", t:"Accepteriez-vous d'être signalé à un inconnu proche ?", o:["Oui","Seulement sous conditions","Non"]},
+ {id:"conditions", t:"À quelles conditions ?", text:true, si:a=>has(a,"signale","Seulement sous conditions")},
+ {id:"refus_signal", t:"Pourquoi non ?", text:true, si:a=>has(a,"signale","Non")},
+ {id:"bluetooth", t:"Laisseriez-vous le Bluetooth et l'application actifs dans la rue ou les transports ?", o:["Oui","Parfois","Non"]},
+ {id:"bluetooth_pourquoi", t:"Pourquoi ?", text:true, si:a=>has(a,"bluetooth","Parfois","Non")},
+ {id:"frein", t:"Qu'est-ce qui vous ferait refuser ou désinstaller cette application ?", text:true},
+ {id:"lieu", t:"Où l'utiliseriez-vous en premier ?", o:["Quartier","Travail","École ou université","Salon ou événement","Association","Autre","Nulle part"]},
+];
+const app = document.getElementById("app");
+let a = {}, i = -1, sending = false;
+const el = (tag, text, props={}) => Object.assign(document.createElement(tag), {textContent:text ?? "", ...props});
+const visibles = () => Q.filter(q => !q.si || q.si(a));
+
+function home() {
+  const box = el("input", "", {type:"checkbox"});
+  const go = el("button", "Commencer", {className:"go", disabled:true, onclick:() => { i = 0; show(); }});
+  box.onchange = () => go.disabled = !box.checked;
+  const label = el("label"); label.append(box, " J'ai 18 ans ou plus et j'accepte que mes réponses soient enregistrées.");
+  app.replaceChildren(
+    el("h1","Votre avis sur une idée d'application"),
+    el("p","Environ 3 minutes. Aucune réponse n'est « bonne », les critiques nous aident le plus."),
+    el("p","Étude menée par FideliA. Nous ne demandons ni nom ni contact : n'en écrivez pas dans les réponses. Réponses conservées 6 mois au plus. Contact : fidelia77190@gmail.com", {className:"note"}),
+    label, go);
+}
+
+function show() {
+  const list = visibles(), q = list[i];
+  const bar = el("progress","",{max:list.length, value:i});
+  const nodes = [bar];
+  if (q.intro) nodes.push(el("p", q.intro));
+  nodes.push(el("h1", q.t));
+  const next = el("button", i === list.length-1 ? "Envoyer" : "Suivant", {className:"go"});
+  const ready = () => next.disabled = !(a[q.id] && a[q.id].length);
+  if (q.text) {
+    const t = el("textarea","",{rows:4, maxLength:500, value:a[q.id]||""});
+    t.setAttribute("aria-label", q.t);
+    t.oninput = () => { a[q.id] = t.value.trim(); ready(); };
+    nodes.push(t);
+  } else {
+    const buttons = q.o.map(o => el("button", o));
+    const paint = () => buttons.forEach(b => b.setAttribute("aria-pressed", q.multi ? (a[q.id]||[]).includes(b.textContent) : a[q.id] === b.textContent));
+    buttons.forEach(b => b.onclick = () => {
+      const o = b.textContent, s = a[q.id] || [];
+      a[q.id] = q.multi ? (s.includes(o) ? s.filter(x=>x!==o) : [...s,o]) : o;
+      paint(); ready();
+    });
+    paint(); nodes.push(...buttons);
+  }
+  next.onclick = () => { if (i < visibles().length-1) { i++; show(); } else send(next); };
+  ready(); nodes.push(next);
+  if (i > 0) nodes.push(el("button","Retour",{onclick:() => { i--; show(); }}));
+  app.replaceChildren(...nodes);
+}
+
+function end(title, text) { app.replaceChildren(el("h1",title), el("p",text)); }
+
+async function send(button) {
+  if (sending) return;
+  sending = true; button.disabled = true;
+  const clean = Object.fromEntries(visibles().map(q => [q.id, a[q.id]]));
+  const {url, key} = window.CONFIG || {};
+  if (!url || !key) { sending = false; return end("Mode démonstration", "La base n'est pas configurée : vos réponses ne sont PAS enregistrées."); }
+  try {
+    const headers = {apikey:key, "content-type":"application/json", prefer:"return=minimal"};
+    if (key.startsWith("eyJ")) headers.authorization = "Bearer " + key;
+    const r = await fetch(url.replace(/\/$/,"") + "/rest/v1/reponses", {method:"POST", headers, body:JSON.stringify({consentement:true, donnees:clean})});
+    if (!r.ok) throw new Error(r.status);
+    end("Merci !", "Votre réponse est enregistrée.");
+  } catch (e) {
+    button.disabled = false;
+    app.append(el("p","L'envoi a échoué. Vérifiez votre connexion et réessayez.",{role:"alert"}));
+  }
+  sending = false;
+}
+home();
+</script>
+</body>
+</html>
