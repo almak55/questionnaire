@@ -50,13 +50,20 @@ textarea{width:100%;border:2px solid #d3deea;border-radius:18px;padding:14px;bac
 .consent{display:flex;gap:14px;align-items:center;border:2px solid #d8e8f6;background:#fff;border-radius:16px;padding:14px 16px;font-weight:600}
 .consent input{width:28px;height:28px;flex:none;accent-color:#0b5cad}
  .art svg{display:block;width:100%;max-height:150px}
- .trophee svg{max-height:260px}
- .merci{text-align:center}
- .trophee .p{animation:chute 3s linear infinite;transform-box:fill-box}
- .trophee .s{animation:brille 1.8s ease-in-out infinite}
- @keyframes chute{0%{translate:0 -30px;opacity:0;rotate:0deg}15%,75%{opacity:1}100%{translate:0 60px;opacity:0;rotate:320deg}}
- @keyframes brille{50%{opacity:.15}}
- @media (prefers-reduced-motion:reduce){.trophee .p,.trophee .s{animation:none}}
+ .fin{display:flex;flex-direction:column;gap:14px;text-align:center}
+ .hero{display:grid;grid-template-columns:46% 1fr;align-items:center;margin:-8px -22px 0}
+ .hero img{width:100%;display:block;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent),linear-gradient(#000 85%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 80%,transparent),linear-gradient(#000 85%,transparent);mask-composite:intersect}
+ .hero>div{padding-right:14px}.hero .ok{width:110px;max-width:100%}
+ .hero h1{font-size:clamp(32px,10vw,48px);color:#08214f}
+ .hero p{font-size:16px;font-weight:600}
+ .hero p::after{content:"";display:block;width:50%;height:4px;border-radius:4px;background:#f7a01b;margin:8px auto 0}
+ .avis{display:flex;gap:12px;align-items:center;text-align:left;background:#e3f1ff;border-radius:16px;padding:14px;font-weight:600;font-size:15px}
+ .avis svg{flex:none;width:48px;height:48px;color:#0a5fae}
+ .fin ul{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:0;padding:0}
+ .fin li{font-size:12.5px;font-weight:700;padding:0 4px;border-left:1px solid #9db8d6}
+ .fin li:first-child{border:0}
+ .fin li svg{display:block;width:40px;height:40px;margin:0 auto 6px;color:#f7820f}
+ .close{font-size:13px;color:#4a6288}
 footer svg{display:block;width:100%;height:56px}
 </style>
 </head>
@@ -147,7 +154,7 @@ function home() {
   const features = el("div", "", {className:"features"});
   features.innerHTML = `<ul><li>${svg(I.heure)}3 minutes environ</li><li>${svg(I.bouclier)}Réponses confidentielles</li><li>${svg(I.gens)}Votre avis nous intéresse</li></ul><img src="photo.jpg" alt="">`;
   const about = el("div", "", {className:"about"});
-  about.append(el("strong","À propos de cette étude"), el("p","Étude menée par FideliA. Aucun nom ni contact personnel n'est demandé : n'en écrivez pas dans vos réponses. Les réponses sont conservées six mois au maximum. Contact : fidelia77190@gmail.com"));
+  about.append(el("strong","À propos de cette étude"), el("p","Étude menée par FideliA. Aucun nom ni contact personnel n'est demandé : n'en écrivez pas dans vos réponses. Les réponses sont conservées six mois au maximum. Un identifiant aléatoire est gardé sur votre appareil pour éviter les réponses en double. Contact : fidelia77190@gmail.com"));
   app.replaceChildren(el("div","Enquête d'opinion",{className:"badge"}), title,
     el("p","Aidez-nous à mieux comprendre les besoins et les habitudes du quotidien."),
     features, about, label, go);
@@ -190,30 +197,30 @@ function show() {
   app.replaceChildren(...nodes);
 }
 
-// Écran de remerciement : trophée et paillettes.
-function trophee() {
-  const col = ["#f7a01b","#12c3e6","#06337a","#ffd45e","#ff6b9a"];
-  let p = "";
-  for (let i = 0; i < 46; i++) {
-    const x = (i*67)%280, y = (i*41)%200, d = ((i*13)%30)/10, c = col[i%col.length];
-    p += i%3 ? `<rect class="p" style="animation-delay:-${d}s" x="${x}" y="${y}" width="5" height="10" rx="1" fill="${c}"/>`
-             : `<circle class="p" style="animation-delay:-${d}s" cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`;
-  }
-  const star = (x,y,k,d) => `<path class="s" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${k})" d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3z" fill="#f7a01b"/>`;
-  return `<svg viewBox="0 0 280 200" aria-hidden="true"><ellipse cx="140" cy="105" rx="120" ry="85" fill="#e3f3ff"/>${p}
-  <g stroke="#06337a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M100 58H76c0 30 12 44 34 46M180 58h24c0 30-12 44-34 46" fill="none"/>
-  <path d="M98 42h84v36c0 28-19 48-42 48s-42-20-42-48z" fill="#ffc43d"/>
-  <path d="M130 126h20l5 30h-30z" fill="#f7a01b"/>
-  <rect x="105" y="156" width="70" height="22" rx="5" fill="#06337a"/></g>
-  <path d="M140 58l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff"/>
-  <path d="M110 52v26c0 10 3 18 8 24" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
-  ${star(58,40,1,0)}${star(228,50,1.3,.5)}${star(215,150,.8,1)}${star(62,145,.9,1.4)}</svg>`;
+// Une seule réponse par appareil : identifiant aléatoire gardé dans le navigateur.
+const store = { get:k => { try { return localStorage.getItem(k); } catch { return null; } },
+                set:(k,v) => { try { localStorage.setItem(k,v); } catch {} } };
+function appareil() {
+  let id = store.get("fidelia_appareil");
+  if (!id) { id = crypto.randomUUID(); store.set("fidelia_appareil", id); }
+  return id;
 }
-function end(title, text, merci) {
-  if (!merci) return app.replaceChildren(el("h1",title), el("p",text));
-  const fig = el("div","",{className:"art trophee"}); fig.innerHTML = trophee();
-  app.replaceChildren(fig, el("h1",title,{className:"merci"}), el("p",text,{className:"merci"}));
+
+function end(title, text) { app.replaceChildren(el("h1",title), el("p",text)); }
+
+// Écran final : aucun bouton, le parcours s'arrête ici.
+function merci(deja) {
+  const P = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const box = el("div","",{className:"fin"});
+  box.innerHTML = `<div class="hero"><img src="merci.jpg" alt=""><div>
+    <svg class="ok" viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="50" r="33" fill="#1fa01f"/><path d="M45 51l11 11 20-22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28l13 6M6 51h14M9 76l12-6M112 28l-13 6M114 51h-14M111 76l-12-6" stroke="#35b51f" stroke-width="4" stroke-linecap="round"/></svg>
+    <h1>Merci !</h1><p>${deja ? "Vous avez déjà répondu à ce questionnaire." : "Votre questionnaire est terminé."}</p></div></div>
+    <div class="avis">${P("M12 11a3 3 0 100-6 3 3 0 000 6zM6 20c0-8 12-8 12 0zM5 11a2 2 0 100-4M19 11a2 2 0 100-4M2 18c0-3 1-4 3-4M22 18c0-3-1-4-3-4")}<span>Votre avis contribue à la conception de solutions innovantes et utiles au quotidien.</span></div>
+    <ul><li>${P("M9 18h6M10 22h4M8 14a6 6 0 118 0l-1 2H9zM12 1v0M3 8h0M21 8h0")}Des idées plus pertinentes</li>
+    <li>${P("M4 21v-4M10 21v-7M16 21v-10M3 11l6-5 4 2 7-6M15 2h5v5")}Des solutions adaptées</li>
+    <li>${P("M9 15l-3-3c2-6 8-10 15-9 1 7-3 13-9 15zM6 12H3l3-4h3M12 18v3l4-3v-3M5 17l-2 4 4-2M15 9h0")}Des innovations pour tous</li></ul>
+    <p class="close">Vous pouvez maintenant fermer cette page.</p>`;
+  app.replaceChildren(box);
   window.scrollTo(0,0);
 }
 
@@ -226,16 +233,21 @@ async function send(button) {
   try {
     const headers = {apikey:key, "content-type":"application/json", prefer:"return=minimal"};
     if (key.startsWith("eyJ")) headers.authorization = "Bearer " + key;
-    const r = await fetch(url.replace(/\/$/,"") + "/rest/v1/reponses", {method:"POST", headers, body:JSON.stringify({consentement:true, donnees:clean})});
-    if (!r.ok) throw new Error(r.status);
-    end("Merci et bravo !", "Votre réponse est bien enregistrée. Grâce à vous, notre étude avance.", true);
+    const post = body => fetch(url.replace(/\/$/,"") + "/rest/v1/reponses", {method:"POST", headers, body:JSON.stringify(body)});
+    const body = {consentement:true, donnees:clean};
+    let r = await post({...body, appareil:appareil()});
+    // Base pas encore mise à jour (colonne "appareil" absente) : on enregistre quand même.
+    if (r.status === 400 && (await r.clone().json().catch(() => ({}))).code === "PGRST204") r = await post(body);
+    if (!r.ok && r.status !== 409) throw new Error(r.status);
+    store.set("fidelia_repondu", "1");
+    merci(r.status === 409);
   } catch (e) {
     button.disabled = false;
     app.append(el("p","L'envoi a échoué. Vérifiez votre connexion et réessayez.",{role:"alert"}));
   }
   sending = false;
 }
-home();
+store.get("fidelia_repondu") ? merci(true) : home();
 </script>
 </body>
 </html>

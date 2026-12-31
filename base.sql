@@ -21,5 +21,9 @@ select count(*) as reponses,
 from public.reponses;
 revoke all on public.synthese from anon, authenticated;
 
+-- Une seule réponse par appareil (voir aussi maj-reponse-unique.sql).
+alter table public.reponses add column appareil uuid unique;
+grant insert (appareil) on public.reponses to anon;
+
 -- À lancer au bout de 6 mois :
 -- delete from public.reponses where recu_le < now() - interval '6 months';
