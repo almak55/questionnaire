@@ -3,22 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Votre avis : entraide de proximité</title>
+<title>FideliA : votre opinion compte</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#f4f5f7;color:#14202e;line-height:1.45}
-main{max-width:520px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:12px}
-h1{font-size:22px;margin:0}
-button,textarea,input[type=text]{font:inherit;border:1px solid #8a94a3;border-radius:12px;padding:12px;background:#fff;color:inherit}
-button{min-height:50px;cursor:pointer;text-align:left}
-button[aria-pressed=true]{border:2px solid #1457c8;background:#e8f0fd}
-button.go{background:#1457c8;border:0;color:#fff;font-weight:700;text-align:center}
-button:disabled{opacity:.5}
-progress{width:100%}
-.note{font-size:14px;color:#4c5867}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;background:#e8f1fd;color:#06183a;line-height:1.45}
+.page{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#f8fbff}
+header{position:relative;overflow:hidden;background:linear-gradient(150deg,#03163f,#06357a);color:#fff;padding:22px 24px 40px}
+header svg.wave{position:absolute;right:0;top:0;width:60%;height:100%}
+.logo{position:relative;font-size:40px;font-weight:800;font-style:italic;line-height:1}
+.logo b{color:#14d8f0}.logo i{color:#f7a01b}
+.sub{position:relative;font-size:12px;letter-spacing:.24em;margin-top:4px}
+.bars{position:absolute;right:24px;bottom:42px;display:flex;gap:4px;align-items:flex-end}
+.bars span{width:9px;border-radius:3px;background:#fff;height:16px}.bars span+span{background:#7fdcf5;height:27px}.bars span+span+span{background:#14c8ee;height:40px}
+main{position:relative;flex:1;background:#f8fbff;border-radius:26px 26px 0 0;margin-top:-22px;padding:22px 22px 12px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:29px;line-height:1.15;margin:0;font-weight:800}
+h1 em{font-style:normal;color:#0a9bd0;border-bottom:4px solid #f7a01b}
+h1.sec::after{content:"";display:block;width:55%;height:4px;margin-top:6px;border-radius:4px;background:linear-gradient(90deg,#10b8d8,transparent)}
+p{margin:0}
+.q{font-size:19px}
+.badge{align-self:flex-start;background:#dcefff;color:#08306b;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:6px 16px}
+.top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:-6px}
+.track{height:12px;border-radius:8px;background:#d5dfec;overflow:hidden}
+.track div{height:100%;border-radius:8px;background:linear-gradient(90deg,#12d6e8,#0aa9cf)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:2px solid #d3deea;border-radius:18px;padding:12px 16px;font-weight:700;font-size:17px}
+.opt .ic{flex:none;width:52px;height:52px;border-radius:14px;background:#e3edf7;color:#0b5c94;display:grid;place-items:center}
+.opt .dot{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #a9b8cb;display:grid;place-items:center;color:#fff}
+.opt[aria-pressed=true]{border-color:#0a9bd0;background:#dff5fd}
+.opt[aria-pressed=true] .ic{background:#c4e7f7}
+.opt[aria-pressed=true] .dot{border-color:#0793bd;background:#0793bd}
+.opt[aria-pressed=true] .dot::after{content:"✓"}
+textarea{width:100%;border:2px solid #d3deea;border-radius:18px;padding:14px;background:#fff}
+.go{width:100%;border:0;border-radius:18px;min-height:60px;color:#fff;font-weight:700;font-size:19px;background:linear-gradient(100deg,#0a84e0,#06337a)}
+.go::after{content:"  →"}
+.go:disabled{opacity:.45;cursor:default}
+.back{background:none;border:0;color:#31507c;text-decoration:underline;min-height:44px}
+.features{display:flex;background:#e6f4ff;border-radius:18px;overflow:hidden}
+.features ul{list-style:none;margin:0;padding:8px 14px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.features li{display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:600;font-size:14px;border-bottom:1px solid #b9d4ea;color:#08254f}
+.features li:last-child{border:0}.features li svg{flex:none;color:#0a7fb8}
+.features img{width:38%;object-fit:cover;align-self:stretch}
+.about{background:#eef6ff;border-radius:16px;padding:14px 16px;font-size:14px}
+.about strong{display:block;font-size:16px}
+.consent{display:flex;gap:14px;align-items:center;border:2px solid #d8e8f6;background:#fff;border-radius:16px;padding:14px 16px;font-weight:600}
+.consent input{width:28px;height:28px;flex:none;accent-color:#0b5cad}
+footer svg{display:block;width:100%;height:56px}
 </style>
 </head>
 <body>
+<div class="page">
+<header>
+<svg class="wave" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100C80 90 110 20 200 14V34C120 40 95 100 40 100Z" fill="#0a84e0" opacity=".45"/><path d="M20 100C100 85 120 30 200 26" fill="none" stroke="#14d8f0" stroke-width="2"/></svg>
+<div class="logo">Fideli<b>A</b><i>.</i></div>
+<div class="sub">RESEARCH &amp; INSIGHTS</div>
+<div class="bars" aria-hidden="true"><span></span><span></span><span></span></div>
+</header>
 <main id="app" aria-live="polite"></main>
+<footer aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 8C110 58 250 60 400 6V60H0Z" fill="#12c3e6"/><path d="M0 34C130 70 260 40 400 22V60H0Z" fill="#06337a"/></svg></footer>
+</div>
 <script src="config.js"></script>
 <script>
 const has = (a, k, ...v) => v.includes(a[k]);
@@ -44,24 +88,43 @@ let a = {}, i = -1, sending = false;
 const el = (tag, text, props={}) => Object.assign(document.createElement(tag), {textContent:text ?? "", ...props});
 const visibles = () => Q.filter(q => !q.si || q.si(a));
 
+const svg = d => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+ oui:'<path d="M3 12l4-5 5 2 5-2 4 5-7 7a2 2 0 01-3 0zM12 9l-3 3a2 2 0 003 1l2-1 4 4"/>',
+ non:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 13l4 4M14 13l-4 4"/>',
+ gens:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M17 14c3 0 4 3 4 6"/>',
+ bulle:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+ heure:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ bouclier:'<path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM8 12l3 3 5-5"/>',
+ lieu:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+};
+const SECTION = {besoin:"Parlons de vos besoins.",besoin_quoi:"Parlons de vos besoins.",moyens:"Votre recherche.",trouve:"Votre recherche.",difficulte:"Votre recherche.",competence:"Vos compétences.",competence_quoi:"Vos compétences.",tarif:"Vos compétences.",lieu:"Pour finir."};
+const icone = (q,o) => q.id === "lieu" ? I.lieu : o.startsWith("Oui") ? I.oui : o.startsWith("Non") || o === "Nulle part" ? I.non : q.id === "moyens" ? I.bulle : I.gens;
+const nb = t => t.replace(/ \?/g, "\u00a0?");
+
 function home() {
   const box = el("input", "", {type:"checkbox"});
-  const go = el("button", "Commencer", {className:"go", disabled:true, onclick:() => { i = 0; show(); }});
+  const go = el("button", "Commencer l'enquête", {className:"go", disabled:true, onclick:() => { i = 0; show(); }});
   box.onchange = () => go.disabled = !box.checked;
-  const label = el("label"); label.append(box, " J'ai 18 ans ou plus et j'accepte que mes réponses soient enregistrées.");
-  app.replaceChildren(
-    el("h1","Votre avis sur une idée d'application"),
-    el("p","Environ 3 minutes. Aucune réponse n'est « bonne », les critiques nous aident le plus."),
-    el("p","Étude menée par FideliA. Nous ne demandons ni nom ni contact : n'en écrivez pas dans les réponses. Réponses conservées 6 mois au plus. Contact : fidelia77190@gmail.com", {className:"note"}),
-    label, go);
+  const label = el("label", "", {className:"consent"}); label.append(box, el("span","J'ai 18 ans ou plus et j'accepte l'enregistrement de mes réponses."));
+  const title = el("h1", "Votre opinion "); title.append(el("em","compte."));
+  const features = el("div", "", {className:"features"});
+  features.innerHTML = `<ul><li>${svg(I.heure)}3 minutes environ</li><li>${svg(I.bouclier)}Réponses confidentielles</li><li>${svg(I.gens)}Votre avis nous intéresse</li></ul><img src="photo.jpg" alt="">`;
+  const about = el("div", "", {className:"about"});
+  about.append(el("strong","À propos de cette étude"), el("p","Étude menée par FideliA. Aucun nom ni contact personnel n'est demandé : n'en écrivez pas dans vos réponses. Les réponses sont conservées six mois au maximum. Contact : fidelia77190@gmail.com"));
+  app.replaceChildren(el("div","Enquête d'opinion",{className:"badge"}), title,
+    el("p","Aidez-nous à mieux comprendre les besoins et les habitudes du quotidien."),
+    features, about, label, go);
 }
 
 function show() {
-  const list = visibles(), q = list[i];
-  const bar = el("progress","",{max:list.length, value:i});
-  const nodes = [bar];
-  if (q.intro) nodes.push(el("p", q.intro));
-  nodes.push(el("h1", q.t));
+  const list = visibles(), q = list[i], pct = Math.round(100 * (i+1) / list.length);
+  const top = el("div","",{className:"top"});
+  top.append(el("span",`Question ${i+1} sur ${list.length}`), el("span",pct+"%"));
+  const track = el("div","",{className:"track"}), fill = el("div"); fill.style.width = pct+"%"; track.append(fill);
+  const nodes = [top, track, el("div","Enquête utilisateur",{className:"badge"}), el("h1", SECTION[q.id] || "Votre avis.", {className:"sec"})];
+  if (q.intro) nodes.push(el("p", q.intro, {className:"about"}));
+  nodes.push(el("p", nb(q.t), {className:"q"}));
   const next = el("button", i === list.length-1 ? "Envoyer" : "Suivant", {className:"go"});
   const ready = () => next.disabled = !(a[q.id] && a[q.id].length);
   if (q.text) {
@@ -70,18 +133,23 @@ function show() {
     t.oninput = () => { a[q.id] = t.value.trim(); ready(); };
     nodes.push(t);
   } else {
-    const buttons = q.o.map(o => el("button", o));
-    const paint = () => buttons.forEach(b => b.setAttribute("aria-pressed", q.multi ? (a[q.id]||[]).includes(b.textContent) : a[q.id] === b.textContent));
+    const buttons = q.o.map(o => {
+      const b = el("button","",{className:"opt", type:"button"}), ic = el("span","",{className:"ic"});
+      ic.innerHTML = svg(icone(q,o)); b.dataset.value = o;
+      b.append(ic, el("span",o), el("span","",{className:"dot"}));
+      return b;
+    });
+    const paint = () => buttons.forEach(b => b.setAttribute("aria-pressed", q.multi ? (a[q.id]||[]).includes(b.dataset.value) : a[q.id] === b.dataset.value));
     buttons.forEach(b => b.onclick = () => {
-      const o = b.textContent, s = a[q.id] || [];
+      const o = b.dataset.value, s = a[q.id] || [];
       a[q.id] = q.multi ? (s.includes(o) ? s.filter(x=>x!==o) : [...s,o]) : o;
       paint(); ready();
     });
     paint(); nodes.push(...buttons);
   }
-  next.onclick = () => { if (i < visibles().length-1) { i++; show(); } else send(next); };
+  next.onclick = () => { if (i < visibles().length-1) { i++; show(); window.scrollTo(0,0); } else send(next); };
   ready(); nodes.push(next);
-  if (i > 0) nodes.push(el("button","Retour",{onclick:() => { i--; show(); }}));
+  if (i > 0) nodes.push(el("button","Retour",{className:"back", onclick:() => { i--; show(); }}));
   app.replaceChildren(...nodes);
 }
 
