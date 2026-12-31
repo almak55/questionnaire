@@ -171,7 +171,7 @@ function testeur(post) {
   tel.append(el("option","Votre smartphone…",{value:""}), el("option","Android"), el("option","iPhone"));
   const box = el("input","",{type:"checkbox"});
   const label = el("label","",{className:"consent"});
-  label.append(box, el("span","J'accepte que FideliA conserve mon adresse e-mail pour m'envoyer la version de test."));
+  label.append(box, el("span","Je suis volontaire pour tester, sans rémunération, et j'accepte que FideliA conserve mon e-mail pour m'informer de la sortie et m'envoyer la version de test."));
   const go = el("button","Je deviens testeur",{className:"go", disabled:true});
   const ready = () => go.disabled = !(box.checked && tel.value && mail.value && mail.checkValidity());
   mail.oninput = tel.onchange = box.onchange = ready;
@@ -186,7 +186,7 @@ function testeur(post) {
   };
   app.replaceChildren(el("div","Vos réponses sont enregistrées",{className:"badge"}),
     el("h1","Devenez testeur",{className:"sec"}),
-    el("p","Recevez la première version de l'application et donnez-nous votre avis. C'est facultatif."),
+    el("p","Soyez informé de la sortie de l'application, recevez la première version et donnez-nous votre avis. C'est entièrement volontaire, non rémunéré et sans aucune obligation."),
     mail, tel, label,
     el("p","Votre adresse est conservée séparément de vos réponses, 12 mois au maximum. Elle sert uniquement aux tests. Retrait ou suppression à tout moment : fidelia77190@gmail.com",{className:"about"}),
     go, err, el("button","Non merci",{className:"back", onclick:() => merci(false)}));
