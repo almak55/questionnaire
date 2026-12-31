@@ -98,6 +98,7 @@ const Q = [
  {id:"bluetooth_pourquoi", t:"Pourquoi ?", text:true, si:a=>has(a,"bluetooth","Parfois","Non")},
  {id:"frein", t:"Qu'est-ce qui vous ferait refuser ou désinstaller cette application ?", text:true},
  {id:"lieu", t:"Où l'utiliseriez-vous en premier ?", o:["Quartier","Travail","École ou université","Salon ou événement","Association","Autre","Nulle part"]},
+ {id:"age", t:"Quelle est votre tranche d'âge ?", o:["18-25 ans","26-40 ans","41-60 ans","Plus de 60 ans","Je préfère ne pas répondre"]},
  {id:"installer", t:"Seriez-vous prêt à installer et utiliser une telle application sur votre smartphone ?", o:["Oui","Peut-être","Non"]},
 ];
 const app = document.getElementById("app");
@@ -115,7 +116,7 @@ const I = {
  bouclier:'<path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM8 12l3 3 5-5"/>',
  lieu:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'
 };
-const SECTION = {besoin:"Parlons de vos besoins.",besoin_quoi:"Parlons de vos besoins.",moyens:"Votre recherche.",trouve:"Votre recherche.",difficulte:"Votre recherche.",competence:"Vos compétences.",competence_quoi:"Vos compétences.",tarif:"Vos compétences.",lieu:"Votre usage.",installer:"Pour finir."};
+const SECTION = {besoin:"Parlons de vos besoins.",besoin_quoi:"Parlons de vos besoins.",moyens:"Votre recherche.",trouve:"Votre recherche.",difficulte:"Votre recherche.",competence:"Vos compétences.",competence_quoi:"Vos compétences.",tarif:"Vos compétences.",lieu:"Votre usage.",installer:"Pour finir.",age:"Un peu de vous."};
 const icone = (q,o) => q.id === "lieu" ? I.lieu : o.startsWith("Oui") ? I.oui : o.startsWith("Non") || o === "Nulle part" ? I.non : q.id === "moyens" ? I.bulle : I.gens;
 const nb = t => t.replace(/ \?/g, "\u00a0?");
 
@@ -143,6 +144,7 @@ const ART = {
  bluetooth: K(140,62,44,N)+P("M122 45l36 34-18 17V28l18 17-36 34","none",W)+P("M78 42q-14 20 0 40M202 42q14 20 0 40","none",C),
  bluetooth_pourquoi: bulle(60,15,90,60,C)+T(105,58,"?",W,38)+bulle(160,40,65,45)+T(192,73,"…"),
  frein: P("M118 12h44l32 32v40l-32 32h-44l-32-32V44z",O)+P("M140 38v35","none",W,12)+K(140,94,5,W),
+ age: perso(80,42).replace(/r="13"/,'r="11"')+perso(140,36,O)+perso(200,42,N),
  installer: R(105,8,70,112)+P("M140 32v38M124 56l16 16 16-16M122 96h36","none",C,7),
  lieu: R(55,55,55,55,C)+P("M48 58l35-30 35 30",C)+R(165,30,60,80)+P("M180 50h8M202 50h8M180 72h8M202 72h8M45 112h195")+P("M138 82s18-16 18-30a18 18 0 10-36 0c0 14 18 30 18 30z",O)
 };
